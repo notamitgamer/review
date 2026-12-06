@@ -210,7 +210,7 @@ function renderCard() {
 
 function renderLegend() {
   const k = (a, b) => `<span>${a}<kbd>${b}</kbd></span>`;
-  $('#legend').innerHTML = k('open + next', 'G') + k('open, stay', 'Enter') + k('next / prev', 'J / K') + k('mark unopened', 'U') + k('sync', 'S');
+  $('#legend').innerHTML = k('open + auto next', 'G / Enter / click') + k('next / prev', 'J / K') + k('mark unopened', 'U') + k('sync', 'S');
 }
 function renderAll() { renderTop(); renderQueue(); renderCard(); }
 
@@ -253,13 +253,13 @@ async function syncNow(quiet) {
 
 document.addEventListener('click', (e) => {
   const row = e.target.closest('.qrow, .nx'); if (row) { select(Number(row.dataset.i)); return; }
-  if (e.target.closest('[data-act="open"]')) { openCur(); renderAll(); }
+  if (e.target.closest('[data-act="open"]')) openAndNext();
 });
 document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key.toLowerCase();
   if (k === 'g') { e.preventDefault(); openAndNext(); }
-  else if (k === 'enter') { e.preventDefault(); openCur(); renderAll(); }
+  else if (k === 'enter') { e.preventDefault(); openAndNext(); }
   else if (k === 'j' || e.key === 'ArrowDown') { e.preventDefault(); select(S.idx + 1); }
   else if (k === 'k' || e.key === 'ArrowUp') { e.preventDefault(); select(S.idx - 1); }
   else if (e.key === 'Home') select(0);

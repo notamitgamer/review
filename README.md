@@ -30,7 +30,7 @@ Try it without GitHub: `REVIEW_MOCK=1 node server.js`.
 | Key | Action |
 | --- | --- |
 | `G` | Open on GitHub, then go to the next unopened PR |
-| `Enter` | Open on GitHub, stay on this PR |
+| `Enter` / click the button | Same as `G` (every open moves on by itself) |
 | `J` / `K`, `↓` / `↑` | Next / previous PR (`Home` / `End` for first / last) |
 | `U` | Mark this PR as not opened |
 | `S` | Sync now |
