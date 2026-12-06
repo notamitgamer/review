@@ -53,9 +53,9 @@ kbd{font:600 10px/1 var(--mono);background:#161616;border:1px solid var(--line2)
 .q1{display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden}
 .qn{font:700 11px var(--mono);color:var(--text);flex:none}
 .q1 .tg{margin-left:auto}
-.qd{color:var(--acc2);font-weight:600;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.qu{color:var(--dim);font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.qrow.sel .qd{color:#fff}
+.qd{color:var(--text);font-weight:600;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.qu{color:#a8a8a8;font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.qrow.sel .qd{color:var(--acc)}
 .dot{width:8px;height:8px;background:var(--dim);flex:none;transform:rotate(45deg) scale(.9)}
 .dot.pass{background:var(--ok)} .dot.fail{background:var(--bad)} .dot.pending{background:var(--warn)}
 .tg{font:800 9px var(--mono);padding:0 3px;flex:none;background:#2e2e2e;color:#b8b8b8;border-radius:0}
@@ -304,7 +304,7 @@ function tagsFor(p) {
 function renderQueue() {
   $('#qlist').innerHTML = S.prs.map((p, i) => `
     <div class="qrow${i === S.idx ? ' sel' : ''}${S.skipped.has(p.number) ? ' skip' : ''}" data-i="${i}" title="${esc(p.title)} · @${esc(p.author)} · ${ago(p.created)} old">
-      <div class="q1"><span class="dot ${p.ci}"></span><span class="qn">${p.number}</span>${tagsFor(p)}</div><div class="qd">${esc(p.domains[0] || p.title)}</div><div class="qu">@${esc(p.author)}</div>
+      <div class="q1"><span class="dot ${p.ci}"></span><span class="qn">${p.number}</span>${tagsFor(p)}</div><div class="qd">${esc(p.domains[0] || p.title)}</div><div class="qu">${esc(p.author)}</div>
     </div>`).join('');
   scrollQueue();
 }
