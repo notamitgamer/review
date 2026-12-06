@@ -5,170 +5,94 @@
 <title>review</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23ff8fa3'/%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' stroke='%23000000' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Mono:wght@400;600;700;800&display=swap">
+<meta name="theme-color" content="#161616">
 <style>
 :root{
   /* Noir Pink - same tokens as git.amit.is-a.dev/~themes/#noir-pink */
   --bg:#161616; --panel:#1e1e1e; --panel2:#2e2e2e; --line:#484848; --line2:#5c5c5c;
   --text:#eeeeee; --mut:#b8b8b8; --dim:#949494;
-  --acc:#ff8fa3; --acc2:#ff9ecf; --on:#000000; --acc-d:#402f32; --acc-glow:rgba(255,143,163,.22);
-  --ok:#4fd1c5; --bad:#ff6b6b; --warn:#ff9ecf; --info:#4fd1c5; --vio:#ff9ecf; --orange:#ff8a65;
-  --ui:"Noto Sans","Noto Sans Display",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --acc:#ff8fa3; --acc2:#ff9ecf; --on:#000000; --acc-d:#402f32;
+  --ok:#4fd1c5; --bad:#ff6b6b; --warn:#ff9ecf; --orange:#ff8a65;
+  --ui:"Noto Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"Noto Sans Mono","DejaVu Sans Mono",ui-monospace,Menlo,Consolas,monospace;
-  --cut:7px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:12px/1.42 var(--ui);font-feature-settings:"tnum"}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:13px/1.45 var(--ui)}
 *{scrollbar-width:thin;scrollbar-color:#484848 transparent}
 button{font:inherit;color:inherit;cursor:pointer}
-a{color:var(--acc2);text-decoration:none}
-kbd{font:600 10px/1 var(--mono);background:#161616;border:1px solid var(--line2);border-bottom:2px solid var(--acc);border-radius:1px;padding:2px 5px;color:#eeeeee;margin-left:6px;white-space:nowrap}
+kbd{font:600 10px/1 var(--mono);background:var(--bg);border:1px solid var(--line2);border-bottom:2px solid var(--acc);padding:2px 5px;color:var(--text);margin-left:6px;white-space:nowrap}
 .mut{color:var(--mut)} .ok{color:var(--ok)} .bad{color:var(--bad)} .warn{color:var(--warn)}
 
-#app{display:grid;height:100vh;gap:5px;padding:5px;
-  grid-template-columns:96px minmax(0,1fr);
-  grid-template-rows:26px auto minmax(0,1fr) 152px;
-  grid-template-areas:"top top" "queue head" "queue main" "queue dock"}
+#app{display:grid;height:100vh;gap:5px;padding:5px;grid-template-columns:96px minmax(0,1fr);grid-template-rows:26px minmax(0,1fr);grid-template-areas:"top top" "queue main"}
 #top{grid-area:top;display:flex;align-items:center;gap:14px;padding:0 6px;border-bottom:1px solid var(--line)}
-#top .brand{font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--text)}
+#top .brand{font-weight:800;letter-spacing:1.4px;text-transform:uppercase}
 #top .brand i{color:var(--acc);font-style:normal}
 #top .sp{flex:1}
-#top .pill{background:var(--panel);border:1px solid var(--line);border-left:2px solid var(--acc);padding:1px 9px;color:var(--mut)}
-#top .pill b{color:var(--text);font-weight:700}
+.pill{background:var(--panel);border:1px solid var(--line);border-left:2px solid var(--acc);padding:1px 9px;color:var(--mut)}
+.pill b{color:var(--text);font-weight:700}
 .spin{display:inline-block;width:7px;height:7px;background:var(--acc);margin-right:6px;animation:pulse .9s infinite}
 @keyframes pulse{50%{opacity:.2}}
-
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:0}
+.panel{background:var(--panel);border:1px solid var(--line)}
 
 /* queue */
 #queue{grid-area:queue;display:flex;flex-direction:column;min-height:0;border-top:2px solid var(--acc)}
 .qhead{padding:6px 8px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;color:var(--mut);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1px}
 #qlist{flex:1;overflow-y:auto;overflow-x:hidden}
-.qrow{padding:3px 5px 3px 4px;display:flex;flex-direction:column;justify-content:center;gap:0;border-left:3px solid transparent;border-bottom:1px solid #2e2e2e;cursor:pointer;min-width:0;line-height:1.3}
+.qrow{padding:3px 5px 3px 4px;display:flex;flex-direction:column;border-left:3px solid transparent;border-bottom:1px solid #2e2e2e;cursor:pointer;min-width:0;line-height:1.3}
 .qrow:hover{background:#2e2e2e}
 .qrow.sel{background:linear-gradient(90deg,var(--acc-d),var(--panel) 92%);border-left-color:var(--acc)}
-.qrow.skip{opacity:.4}
+.qrow.seen{opacity:.45}
+.qrow.seen.sel{opacity:1}
 .q1{display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden}
-.qn{font:700 11px var(--mono);color:var(--text);flex:none}
+.qn{font:700 11px var(--mono);flex:none}
 .q1 .tg{margin-left:auto}
-.qd{color:var(--text);font-weight:600;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.qu{color:#a8a8a8;font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.qrow.sel .qd{color:var(--acc)}
+.qu{color:#a8a8a8;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qrow.sel .qu{color:var(--acc)}
 .dot{width:8px;height:8px;background:var(--dim);flex:none;transform:rotate(45deg) scale(.9)}
 .dot.pass{background:var(--ok)} .dot.fail{background:var(--bad)} .dot.pending{background:var(--warn)}
-.tg{font:800 9px var(--mono);padding:0 3px;flex:none;background:#2e2e2e;color:#b8b8b8;border-radius:0}
-.tg.INC{background:#46353e;color:var(--warn)} .tg.INV{background:#462c2c;color:var(--bad)}
-.tg.NS{background:#46353e;color:var(--vio)} .tg.CF{background:#46312b;color:#ff8a65} .tg.DR{background:#2e2e2e}
+.tg{font:800 9px var(--mono);padding:0 3px;flex:none;background:#2e2e2e;color:var(--mut)}
+.tg.seen{background:#273e3c;color:var(--ok)}
+.tg.upd{background:var(--acc);color:var(--on)}
 
-/* head */
-#head{grid-area:head;padding:7px 11px;display:flex;flex-direction:column;gap:4px;min-width:0;border-top:2px solid var(--acc)}
-.h1{display:flex;align-items:baseline;gap:9px;min-width:0}
-.h1 .num{font:800 14px var(--mono);color:var(--acc)}
-.h1 .title{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.h2,.h3{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;color:var(--mut);white-space:nowrap;overflow:hidden}
-.h2 .who{color:var(--text);font-weight:700}
+/* details */
+#main{grid-area:main;display:flex;flex-direction:column;gap:5px;min-height:0;min-width:0}
+#card{flex:1;min-height:0;overflow:auto;padding:22px 28px;border-top:2px solid var(--acc);display:flex;flex-direction:column;gap:14px}
+.num{font:800 15px var(--mono);color:var(--acc)}
+.title{font-size:24px;font-weight:700;line-height:1.25;word-break:break-word}
+.row{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;color:var(--mut)}
+.who{color:var(--text);font-weight:700;font-size:15px}
 .add{color:var(--ok);font-family:var(--mono)} .del{color:var(--bad);font-family:var(--mono)}
-.dom{color:var(--acc2);font-weight:600}
-.bdg{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;font-weight:700;font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;border:1px solid transparent;border-radius:0}
+.bdg{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;font-weight:700;font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;border:1px solid transparent}
 .bdg.pass{background:#273e3c;color:var(--ok);border-color:#326661}
 .bdg.fail{background:#462c2c;color:var(--bad);border-color:#783d3d}
-.bdg.pending{background:#46353e;color:var(--warn);border-color:#785165}
+.bdg.pending,.bdg.warn{background:#46353e;color:var(--warn);border-color:#785165}
 .bdg.none{background:#2e2e2e;color:var(--mut);border-color:var(--line2)}
-.bdg.warn{background:#46353e;color:var(--warn);border-color:#785165}
-.bdg.info{background:#46353e;color:var(--vio);border-color:#785165}
-.lab{display:inline-flex;align-items:center;gap:5px;padding:1px 7px;background:#2e2e2e;border:1px solid var(--line2);color:#eeeeee;font-size:11px;border-radius:0}
-.lab i{width:7px;height:7px;flex:none;transform:rotate(45deg)}
-.pv{display:inline-flex;align-items:center;max-width:300px;overflow:hidden;text-overflow:ellipsis;padding:1px 8px;background:#1e1e1e;border:1px solid #6d464d;color:var(--acc2);border-radius:0}
-.pv.first{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc-glow)}
-.h3 .sp{flex:1}
-.empty{padding:40px;text-align:center;color:var(--mut);font-size:14px}
-
-/* main */
-#main{grid-area:main;display:grid;grid-template-columns:minmax(330px,40%) minmax(0,1fr);gap:5px;min-height:0}
-#info{display:flex;flex-direction:column;gap:5px;min-height:0;min-width:0}
-#desc{flex:1;min-height:0;overflow-y:auto;padding:8px 10px}
-#checks,#commits{padding:6px 10px;flex:none}
-h4{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1.1px;color:var(--mut);margin:0 0 4px;display:flex;gap:6px;align-items:center}
+.chip{padding:1px 9px;background:#2e2e2e;border:1px solid var(--line2);font-family:var(--mono);font-size:12px}
+.chip.dom{border-color:#6d464d;color:var(--acc2)}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.fact{background:var(--bg);border:1px solid var(--line);padding:7px 10px}
+.fact b{display:block;font:700 15px var(--mono)}
+.fact span{color:var(--dim);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1px}
+.seenbox{padding:8px 12px;border:1px solid var(--line);border-left:3px solid var(--line2);background:var(--bg);color:var(--mut)}
+.seenbox.done{border-left-color:var(--ok)} .seenbox.upd{border-left-color:var(--acc);color:var(--text)}
+.go{align-self:flex-start;background:linear-gradient(135deg,#ff8fa3,#e0728a);border:1px solid #ffb3c0;color:var(--on);font-weight:700;font-size:15px;padding:11px 22px;display:inline-flex;align-items:center;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
+.go:hover{background:linear-gradient(135deg,#ffa3b4,#ee8095)}
+.go kbd{background:rgba(0,0,0,.12);border-color:rgba(0,0,0,.35);border-bottom-color:#000;color:#000;margin-left:10px}
+h4{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1.1px;color:var(--mut);margin-bottom:4px;display:flex;gap:6px;align-items:center}
 h4::before{content:"";width:6px;height:6px;background:var(--acc);transform:rotate(45deg) scale(.8)}
-h4 span{background:#3a3a3a;color:var(--text);padding:0 6px;letter-spacing:0;border-radius:0}
-#desc h4:not(:first-child){margin-top:10px}
-pre.body{white-space:pre-wrap;word-break:break-word;font:11.5px/1.45 var(--ui);color:#eeeeee}
-.req{font-weight:700;margin-bottom:5px}
-.cm{border-left:2px solid var(--line2);padding:2px 0 2px 8px;margin-bottom:6px}
-.cm.bot{border-left-color:#6d464d}
-.cm .who{font-weight:700} .cm .at{color:var(--mut);margin-left:6px;font-size:11px}
-.cm pre{white-space:pre-wrap;word-break:break-word;font:11.5px/1.4 var(--ui);color:#b8b8b8;margin-top:1px}
-.chk{display:flex;gap:6px;align-items:center;line-height:1.55}
-.chk .ic{width:12px;text-align:center;font-weight:800}
-.chk .ic.ok{color:var(--ok)} .chk .ic.bad{color:var(--bad)} .chk .ic.pend{color:var(--warn)}
-.chks{display:flex;flex-wrap:wrap;gap:2px 12px}
-.cmt{display:flex;gap:7px;line-height:1.55;white-space:nowrap;overflow:hidden}
-.cmt .sha{font:11px var(--mono);color:var(--acc2)} .cmt .m{overflow:hidden;text-overflow:ellipsis}
-
-#diffwrap{min-width:0;min-height:0;display:flex;flex-direction:column;border-top:2px solid var(--acc)}
-#diffhead{padding:6px 10px;border-bottom:1px solid var(--line);color:var(--mut);display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px}
-#diff{flex:1;min-height:0;overflow:auto;font:11.5px/1.5 var(--mono);white-space:pre;padding-bottom:6px}
-.dfile{position:sticky;top:0;background:#402f32;color:var(--acc2);font-weight:700;padding:3px 10px;border-bottom:1px solid #484848;border-left:3px solid var(--acc);z-index:1}
-.dnote{color:var(--dim);padding:0 10px}
-.dl{padding:0 10px;min-width:100%;width:max-content}
-.dl.add{background:rgba(79,209,197,.10);color:#bdeee9;box-shadow:inset 2px 0 var(--ok)}
-.dl.del{background:rgba(255,107,107,.12);color:#ffd0d1;box-shadow:inset 2px 0 var(--bad)}
-.dl.hunk{color:var(--acc2);background:rgba(255,143,163,.07)}
-.dl.ctx{color:#b8b8b8}
-
-/* dock */
-#dock{grid-area:dock;padding:9px 12px;position:relative;display:flex;min-width:0;overflow:hidden;border-bottom:2px solid var(--acc)}
-#dock.busy::after{content:"Working…";position:absolute;inset:0;background:rgba(22,22,22,.82);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:var(--acc2)}
-#gate,#lab{display:none;flex:1;min-width:0;gap:14px}
-#gate{flex-direction:column;justify-content:space-between}
-#lab{flex-direction:row}
-.ask{font-size:17px;font-weight:700}
-.ask b{color:var(--acc)}
-.gate-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.btn{background:#2e2e2e;border:1px solid var(--line2);border-radius:0;padding:6px 12px;display:inline-flex;align-items:center;font-weight:600;white-space:nowrap}
-.btn:hover{background:#3a3a3a;border-color:#6a6a6a}
-.btn.big{padding:10px 20px;font-size:14px;font-weight:700}
-.btn.go{background:linear-gradient(135deg,#ff8fa3,#e0728a);border-color:#ffb3c0;color:var(--on);clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)))}
-.btn.go:hover{background:linear-gradient(135deg,#ffa3b4,#ee8095)}
-.btn.go kbd{background:rgba(0,0,0,.12);border-color:rgba(0,0,0,.35);border-bottom-color:#000;color:#000}
-.btn.no{background:#2e2e2e;border-color:#783d3d;color:#ff9a9a}
-.btn.no:hover{background:#3a2c2c}
-.btn.force{background:#46353e;border-color:#785165;color:var(--warn);clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)))}
-.btn:disabled{opacity:.4;cursor:default}
-.blockers{color:var(--mut)} .blockers b{color:var(--warn)}
-.legend{color:var(--dim);font-size:11px;display:flex;flex-wrap:wrap;gap:2px 16px;align-items:center}
-.legend kbd{margin:0 0 0 4px}
-
-#labcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
-.lrow{display:flex;gap:8px;align-items:center}
-#q,#cmt{background:#161616;border:1px solid var(--line2);border-radius:0;color:var(--text);padding:5px 9px;font:inherit;outline:none}
-#q{flex:1.2} #cmt{flex:1}
-#q:focus,#cmt:focus{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc-glow)}
-#sel{min-height:22px;display:flex;gap:5px;flex-wrap:nowrap;overflow:hidden;align-items:center}
-#chips{flex:1;min-height:0;overflow:hidden;display:flex;flex-wrap:wrap;gap:4px 5px;align-content:flex-start}
-.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;background:#2e2e2e;border:1px solid var(--line2);cursor:pointer;font-size:11.5px;color:#eeeeee;white-space:nowrap;max-width:230px;border-radius:0}
-.chip i{width:7px;height:7px;flex:none;transform:rotate(45deg)}
-.chip em{font:700 9.5px var(--mono);font-style:normal;background:#161616;padding:1px 4px;color:var(--acc2)}
-.chip:hover{background:#3a3a3a}
-.chip.on{background:var(--acc-d);border-color:var(--acc);color:#fff}
-.chip.hl{outline:2px solid var(--acc2);outline-offset:0}
-.cnt{color:var(--dim);font-size:11px;white-space:nowrap}
-#acts{width:196px;flex:none;display:flex;flex-direction:column;gap:6px;justify-content:center}
-#acts .btn{justify-content:space-between;padding:8px 12px;font-size:13px}
+.next{display:flex;flex-direction:column}
+.nx{display:flex;gap:10px;align-items:center;padding:3px 0;border-bottom:1px solid #2e2e2e;cursor:pointer}
+.nx:hover .nt{color:var(--acc)}
+.nx .nn{font:700 11px var(--mono);width:52px}
+.nx .na{color:var(--text);font-weight:600;width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nx .nt{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.empty{padding:50px;text-align:center;color:var(--mut);font-size:15px}
+#legend{padding:7px 12px;color:var(--dim);font-size:11px;display:flex;flex-wrap:wrap;gap:3px 16px;align-items:center;flex:none}
+#legend kbd{margin:0 0 0 4px}
 
 #toast{position:fixed;left:50%;top:34px;padding:8px 16px;background:#2e2e2e;border:1px solid var(--line2);border-left:3px solid var(--acc);box-shadow:0 8px 28px rgba(0,0,0,.6);opacity:0;transform:translate(-50%,-8px);transition:.18s;pointer-events:none;max-width:560px;z-index:50;font-weight:600}
 #toast.show{opacity:1;transform:translate(-50%,0)}
-#toast.ok{border-left-color:var(--ok)} #toast.bad{border-left-color:var(--bad);color:#ffd0d1} #toast.warn{border-left-color:var(--warn);color:var(--warn)}
-
-#help{position:fixed;inset:0;background:rgba(10,10,10,.88);display:none;align-items:center;justify-content:center;z-index:40}
-#help.show{display:flex}
-#help .box{background:var(--panel);border:1px solid var(--line2);border-top:3px solid var(--acc);padding:16px 22px;width:660px;max-width:94vw}
-#help h3{margin-bottom:10px;color:var(--acc);text-transform:uppercase;letter-spacing:1.2px;font-size:13px}
-#help .grid{display:grid;grid-template-columns:1fr 1fr;gap:5px 26px}
-#help .it{display:flex;justify-content:space-between;gap:10px;padding:2px 0;border-bottom:1px solid #2e2e2e}
-#help .it kbd{margin:0}
+#toast.ok{border-left-color:var(--ok)} #toast.bad{border-left-color:var(--bad)}
 </style>
 </head>
 <body>
@@ -178,527 +102,207 @@ pre.body{white-space:pre-wrap;word-break:break-word;font:11.5px/1.45 var(--ui);c
     <div class="qhead"><span>Oldest</span><span id="qcount"></span></div>
     <div id="qlist"></div>
   </aside>
-  <section id="head" class="panel"></section>
   <section id="main">
-    <div id="info">
-      <div id="desc" class="panel"></div>
-      <div id="checks" class="panel"></div>
-      <div id="commits" class="panel"></div>
-    </div>
-    <div id="diffwrap" class="panel">
-      <div id="diffhead"></div>
-      <div id="diff"></div>
-    </div>
-  </section>
-  <section id="dock" class="panel">
-    <div id="gate"></div>
-    <div id="lab">
-      <div id="labcol">
-        <div class="lrow">
-          <input id="q" placeholder="Search labels…  ( / )" autocomplete="off" spellcheck="false">
-          <input id="cmt" placeholder="Optional closing comment ( C )" autocomplete="off" spellcheck="false">
-        </div>
-        <div id="sel"></div>
-        <div id="chips"></div>
-        <div class="legend" id="lablegend"></div>
-      </div>
-      <div id="acts"></div>
-    </div>
+    <div id="card" class="panel"></div>
+    <div id="legend" class="panel"></div>
   </section>
 </div>
 <div id="toast"></div>
-<div id="help"><div class="box"><h3>Keyboard shortcuts <kbd>?</kbd></h3><div class="grid" id="helpgrid"></div></div></div>
 
 <script>
 'use strict';
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const SHOW = 27;
+function ls(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } }
 
-function ls(key, def) { try { return JSON.parse(localStorage.getItem(key)) ?? def; } catch { return def; } }
-function lsSet(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode */ } }
+// seen[number] = { n: times opened, at: last opened (ms), sha: head commit when opened }
+const S = { prs: [], rev: -1, idx: 0, meta: {}, seen: ls('seen', {}), lastSync: 0 };
+const cur = () => S.prs[S.idx] || null;
 
-const S = {
-  prs: [], labels: [], rev: -1, idx: 0, mode: 'gate', sel: new Set(), q: '', hl: 0, busy: false, meta: {},
-  comments: new Map(), diffs: new Map(), pv: 0, help: false, shown: null, descFor: null,
-  skipped: new Set(ls('skipped', [])), usage: ls('usage', {}), usageSnap: ls('usage', {})
-};
-
-const KEYS = [
-  ['Y / Enter', 'Yes, review (open labels)'], ['N', 'Skip to next PR'],
-  ['J / K  ↓ ↑', 'Next / previous PR'], ['P', 'Open preview in new tab'],
-  ['G', 'Open PR on GitHub'], ['D / U', 'Scroll diff down / up'],
-  ['] / [', 'Scroll description'], ['/', 'Search labels'],
-  ['1 – 9', 'Toggle label by number'], ['← →  ↑ ↓', 'Move label highlight'],
-  ['Space', 'Toggle highlighted label'], ['X', 'Clear selected labels'],
-  ['C', 'Closing comment'], ['M', 'Merge (normal merge)'],
-  ['⇧M', 'Force merge (CI failing)'], ['R', 'Reject: labels + close'],
-  ['Esc', 'Back / leave input'], ['S', 'Sync PRs now'],
-  ['⇧L', 'Reload labels'], ['?', 'This help']
-];
-
-// ───────── helpers ─────────
-function cur() { return S.prs[S.idx] || null; }
-function ago(iso) {
-  const s = (Date.now() - new Date(iso).getTime()) / 1000;
-  if (s < 3600) return Math.max(1, Math.round(s / 60)) + 'm';
-  if (s < 86400) return Math.round(s / 3600) + 'h';
-  return Math.round(s / 86400) + 'd';
+function ago(t) {
+  const s = (Date.now() - new Date(t).getTime()) / 1000;
+  if (s < 90) return 'just now';
+  if (s < 3600) return Math.round(s / 60) + 'm ago';
+  if (s < 86400) return Math.round(s / 3600) + 'h ago';
+  return Math.round(s / 86400) + 'd ago';
 }
-async function api(path, body) {
-  const r = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Review': '1' }, body: JSON.stringify(body) } : {});
+const age = (t) => ago(t).replace(' ago', '');
+// 'new' = never opened, 'seen' = opened, nothing new since, 'upd' = opened, but the author pushed since
+function status(p) {
+  const v = S.seen[p.number];
+  if (!v) return 'new';
+  return v.sha && p.sha && v.sha !== p.sha ? 'upd' : 'seen';
+}
+
+let toastT;
+function toast(msg, kind = 'ok', ms = 2200) {
+  const t = $('#toast'); t.className = 'show ' + kind; t.textContent = msg;
+  clearTimeout(toastT); toastT = setTimeout(() => { t.className = ''; }, ms);
+}
+async function api(path, post) {
+  const r = await fetch(path, post ? { method: 'POST', headers: { 'X-Review': '1' } } : {});
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || r.statusText);
   return j;
 }
-let toastT;
-function toast(msg, kind = 'ok', ms = 2600) {
-  const t = $('#toast');
-  t.className = 'show ' + kind;
-  t.textContent = msg;
-  clearTimeout(toastT);
-  toastT = setTimeout(() => { t.className = ''; }, ms);
-}
-function labelColor(name) {
-  const l = S.labels.find((x) => x.name === name);
-  return l ? '#' + l.color : '#5b667c';
-}
-function blockers(p) {
-  const b = [];
-  if (p.ci === 'fail') b.push('CI failed');
-  if (p.flags.conflict) b.push('merge conflict');
-  if (p.flags.incomplete) b.push('template incomplete');
-  if (p.flags.invalid) b.push('marked invalid');
-  if (p.draft) b.push('draft');
-  return b;
-}
-function hardBlockers(p) {
-  const b = [];
-  if (p.ci === 'fail') b.push('CI failed');
-  if (p.flags.conflict) b.push('merge conflict');
-  return b;
-}
 
-// ───────── render: top / queue / head ─────────
+// ───────── render ─────────
 function renderTop() {
   const m = S.meta;
-  let status;
-  if (m.error) status = `<span class="pill bad">⚠ ${esc(m.error).slice(0, 90)}</span>`;
-  else if (m.syncing) status = `<span class="pill"><span class="spin"></span>syncing <b>${m.loaded || 0}</b> / ${m.total || '…'}</span>`;
-  else status = `<span class="pill">synced <b>${m.syncedAt ? new Date(m.syncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—'}</b></span>`;
-  $('#top').innerHTML = `
-    <span class="brand">review<i>/</i></span>
-    <span class="mut">${esc(m.repo || '')}${m.mock ? ' · <span class="warn">MOCK DATA</span>' : ''}</span>
+  const opened = S.prs.filter((p) => status(p) !== 'new').length;
+  let st;
+  if (m.error) st = `<span class="pill bad">⚠ ${esc(m.error).slice(0, 90)}</span>`;
+  else if (m.syncing && !m.syncedAt) st = `<span class="pill"><span class="spin"></span>loading <b>${m.loaded || 0}</b> / ${m.total || '…'}</span>`;
+  else st = `<span class="pill">synced <b>${m.syncedAt ? new Date(m.syncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—'}</b></span>`;
+  $('#top').innerHTML = `<span class="brand">review<i>/</i></span>
+    <span class="mut">${esc(m.repo || '')}${m.mock ? ' · <span class="warn">MOCK</span>' : ''}</span>
     <span class="pill">PR <b>${S.prs.length ? S.idx + 1 : 0}</b> of <b>${S.prs.length}</b></span>
-    <span class="sp"></span>
-    ${status}
-    <span class="mut">sync<kbd>S</kbd> labels<kbd>⇧L</kbd> help<kbd>?</kbd></span>`;
+    <span class="pill">opened <b>${opened}</b></span>
+    <span class="sp"></span>${st}`;
   $('#qcount').textContent = S.prs.length;
 }
 
-function tagsFor(p) {
-  const f = p.flags;
-  const t = [[f.incomplete, 'INC', 'I', 'Incomplete PR'], [f.invalid, 'INV', 'V', 'Invalid'], [f.ns, 'NS', 'N', 'NS record'], [f.conflict, 'CF', 'C', 'Conflict'], [f.draft, 'DR', 'D', 'Draft']];
-  return t.filter((x) => x[0]).map((x) => `<b class="tg ${x[1]}" title="${x[3]}">${x[2]}</b>`).join('');
-}
 function renderQueue() {
-  $('#qlist').innerHTML = S.prs.map((p, i) => `
-    <div class="qrow${i === S.idx ? ' sel' : ''}${S.skipped.has(p.number) ? ' skip' : ''}" data-i="${i}" title="${esc(p.title)} · @${esc(p.author)} · ${ago(p.created)} old">
-      <div class="q1"><span class="dot ${p.ci}"></span><span class="qn">${p.number}</span>${tagsFor(p)}</div><div class="qd">${esc(p.domains[0] || p.title)}</div><div class="qu">${esc(p.author)}</div>
-    </div>`).join('');
-  scrollQueue();
-}
-function scrollQueue() {
-  document.querySelectorAll('.qrow.sel').forEach((e) => e.classList.remove('sel'));
-  const row = document.querySelector(`.qrow[data-i="${S.idx}"]`);
-  if (row) { row.classList.add('sel'); row.scrollIntoView({ block: 'nearest' }); }
+  $('#qlist').innerHTML = S.prs.map((p, i) => {
+    const st = status(p), v = S.seen[p.number];
+    const tag = st === 'upd' ? '<b class="tg upd" title="New commits since you opened it">NEW</b>'
+      : st === 'seen' ? `<b class="tg seen" title="Opened ${v.n}x">${v.n > 1 ? '✓' + v.n : '✓'}</b>` : '';
+    return `<div class="qrow${i === S.idx ? ' sel' : ''}${st === 'seen' ? ' seen' : ''}" data-i="${i}" title="${esc(p.title)}">
+      <div class="q1"><span class="dot ${p.ci}"></span><span class="qn">${p.number}</span>${tag}</div>
+      <div class="qu">${esc(p.author)}</div></div>`;
+  }).join('');
+  const r = document.querySelector('.qrow.sel'); if (r) r.scrollIntoView({ block: 'nearest' });
 }
 
-function ciBadge(p) {
-  const t = { pass: ['✓', 'CI passed'], fail: ['✗', 'CI failed'], pending: ['…', 'CI running'], none: ['–', 'no CI'] }[p.ci];
-  return `<span class="bdg ${p.ci}">${t[0]} ${t[1]}</span>`;
-}
-function renderHead() {
-  const p = cur();
-  const el = $('#head');
+function renderCard() {
+  const p = cur(), el = $('#card');
   if (!p) {
-    el.innerHTML = `<div class="empty">${S.meta.error ? '⚠ ' + esc(S.meta.error) : S.meta.syncing || S.rev < 0 ? 'Loading pull requests from GitHub…' : 'Queue is empty 🎉'}</div>`;
+    el.innerHTML = `<div class="empty">${S.meta.error ? '⚠ ' + esc(S.meta.error) : S.rev < 0 || S.meta.syncing ? 'Loading pull requests…' : 'Queue is empty 🎉'}</div>`;
     return;
   }
-  const f = p.flags;
-  const flagBadges = [
-    f.incomplete && '<span class="bdg warn">Incomplete PR</span>',
-    f.invalid && '<span class="bdg fail">Invalid</span>',
-    f.ns && '<span class="bdg info">NS · William</span>',
-    f.conflict && '<span class="bdg fail">Conflict</span>',
-    f.draft && '<span class="bdg none">Draft</span>',
-    f.denied && '<span class="bdg fail">Denied</span>'
-  ].filter(Boolean).join('');
-  const labs = p.labels.map((l) => `<span class="lab"><i style="background:${labelColor(l)}"></i>${esc(l)}</span>`).join('');
-  const pv = p.preview.map((u, i) => {
-    let t = u.replace(/^https?:\/\//, '').replace(/\/$/, '');
-    return `<a class="pv${i === 0 ? ' first' : ''}" href="${esc(u)}" target="_blank" rel="noopener" title="${esc(u)}">↗ ${esc(t)}</a>`;
-  }).join('');
-  el.innerHTML = `
-    <div class="h1"><span class="num">#${p.number}</span><span class="title" title="${esc(p.title)}">${esc(p.title)}</span></div>
-    <div class="h2">
-      <span class="who">@${esc(p.author)}</span>
-      <span>${esc(p.fork)} · ${esc(p.head)} → ${esc(p.base)}</span>
-      <span>${ago(p.created)} old</span>
-      <span><span class="add">+${p.add}</span> <span class="del">−${p.del}</span></span>
-      <span>${p.filesChanged} file${p.filesChanged === 1 ? '' : 's'}</span>
-      <span>${p.commits.total} commit${p.commits.total === 1 ? '' : 's'}</span>
-      ${p.domains.length ? `<span class="dom">${esc(p.domains.slice(0, 2).join(', '))}</span>` : ''}
-      ${ciBadge(p)}${flagBadges}
+  const st = status(p), v = S.seen[p.number];
+  const ci = { pass: ['✓', 'CI passed'], fail: ['✗', 'CI failed'], pending: ['…', 'CI running'], none: ['–', 'no CI'] }[p.ci];
+  const seenTxt = st === 'new' ? 'Not opened yet'
+    : st === 'upd' ? `New commits since you opened it ${ago(v.at)} (opened ${v.n}×)`
+    : `Opened ${v.n}× · last ${ago(v.at)}`;
+  const next = S.prs.map((x, i) => [x, i]).filter(([x, i]) => i > S.idx && status(x) !== 'seen').slice(0, 5);
+  $('#card').innerHTML = `
+    <div><span class="num">#${p.number}</span></div>
+    <div class="title">${esc(p.title)}</div>
+    <div class="row"><span class="who">@${esc(p.author)}</span><span>${esc(p.fork)}</span><span>${esc(p.head)} → ${esc(p.base)}</span>
+      <span class="bdg ${p.ci}">${ci[0]} ${ci[1]}</span>
+      ${p.conflict ? '<span class="bdg fail">Conflict</span>' : ''}${p.draft ? '<span class="bdg none">Draft</span>' : ''}</div>
+    ${p.domains.length ? `<div class="row">${p.domains.map((d) => `<span class="chip dom">${esc(d)}</span>`).join('')}</div>` : ''}
+    <div class="facts">
+      <div class="fact"><span>Created</span><b>${age(p.created)}</b></div>
+      <div class="fact"><span>Updated</span><b>${age(p.updated)}</b></div>
+      <div class="fact"><span>Changes</span><b><i class="add" style="font-style:normal">+${p.add}</i> <i class="del" style="font-style:normal">−${p.del}</i></b></div>
+      <div class="fact"><span>Files</span><b>${p.files}</b></div>
+      <div class="fact"><span>Commits</span><b>${p.commits}</b></div>
+      <div class="fact"><span>Comments</span><b>${p.comments}</b></div>
     </div>
-    <div class="h3">${labs || '<span class="mut">no labels</span>'}<span class="sp"></span>${pv || '<span class="mut">no preview link found</span>'}
-      <button class="btn" data-act="preview" style="padding:1px 8px">Preview<kbd>P</kbd></button>
-      <button class="btn" data-act="gh" style="padding:1px 8px">GitHub<kbd>G</kbd></button></div>`;
+    <div class="seenbox ${st === 'seen' ? 'done' : st === 'upd' ? 'upd' : ''}">${seenTxt}</div>
+    <button class="go" data-act="open">Open on GitHub <kbd>G</kbd></button>
+    ${next.length ? `<div><h4>Up next</h4><div class="next">${next.map(([x, i]) => `<div class="nx" data-i="${i}"><span class="nn">${x.number}</span><span class="na">@${esc(x.author)}</span><span class="nt">${esc(x.title)}</span></div>`).join('')}</div></div>` : ''}`;
 }
 
-// ───────── render: info / diff ─────────
-function fmtBody(b) {
-  // Collapse the requirement checkboxes into one line; show the rest as written.
-  const lines = String(b || '').replace(/<!--[\s\S]*?-->/g, '').replace(/\r/g, '').split('\n');
-  let done = 0; const miss = []; const keep = [];
-  for (const l of lines) {
-    const m = /^\s*[-*]\s*\[( |x|X)\]\s*(.*)$/.exec(l);
-    if (m) { if (m[1] === ' ') miss.push(m[2]); else done++; } else keep.push(l);
-  }
-  const text = keep.join('\n').replace(/^\s*#+\s*requirements?\s*$/gim, '').replace(/\n{3,}/g, '\n\n').trim();
-  const total = done + miss.length;
-  const req = total
-    ? `<div class="req ${miss.length ? 'bad' : 'ok'}">${miss.length ? '✗' : '✓'} Requirements ${done}/${total}${miss.length ? ' — missing: ' + esc(miss.join('; ')) : ''}</div>`
-    : '';
-  return `${req}<pre class="body">${esc(text || '(empty description)')}</pre>`;
+function renderLegend() {
+  const k = (a, b) => `<span>${a}<kbd>${b}</kbd></span>`;
+  $('#legend').innerHTML = k('open + next', 'G') + k('open, stay', 'Enter') + k('next / prev', 'J / K') + k('mark unopened', 'U') + k('sync', 'S');
 }
-function commentHtml(c) {
-  const bot = /\[bot\]$|bot$/i.test(c.author);
-  let t = String(c.body || '').replace(/<!--[\s\S]*?-->/g, '').replace(/\n{3,}/g, '\n\n').trim();
-  const lim = bot ? 360 : 700;
-  if (t.length > lim) t = t.slice(0, lim) + ' …';
-  return `<div class="cm${bot ? ' bot' : ''}"><span class="who">${esc(c.author)}</span><span class="at">${ago(c.at)} ago</span><pre>${esc(t)}</pre></div>`;
-}
-function chkIcon(s) {
-  if (['SUCCESS', 'NEUTRAL', 'SKIPPED'].includes(s)) return ['✓', 'ok'];
-  if (['PENDING', 'IN_PROGRESS', 'QUEUED', 'EXPECTED'].includes(s)) return ['…', 'pend'];
-  return ['✗', 'bad'];
-}
-function renderInfo() {
-  const p = cur();
-  const d = $('#desc'), st = S.descFor === (p && p.number) ? d.scrollTop : 0;
-  if (!p) { d.innerHTML = ''; $('#checks').innerHTML = ''; $('#commits').innerHTML = ''; return; }
-  const list = S.comments.get(p.number) || p.comments.items;
-  const more = p.comments.total > list.length ? `<div class="mut">+${p.comments.total - list.length} more on GitHub</div>` : '';
-  d.innerHTML = `<h4>Description</h4>${fmtBody(p.body)}
-    <h4>Comments <span>${p.comments.total}</span></h4>${list.map(commentHtml).join('') || '<div class="mut">No comments</div>'}${more}`;
-  d.scrollTop = st; S.descFor = p.number;
-
-  const ch = p.checks.slice(0, 8).map((c) => {
-    const [i, k] = chkIcon(c.state);
-    return `<div class="chk" title="${esc(c.state.toLowerCase())}"><span class="ic ${k}">${i}</span><span>${esc(c.name)}</span></div>`;
-  }).join('');
-  $('#checks').innerHTML = `<h4>CI checks <span>${p.checks.length}</span></h4><div class="chks">${ch || '<span class="mut">No checks reported yet</span>'}${p.checks.length > 8 ? `<span class="mut">+${p.checks.length - 8} more</span>` : ''}</div>`;
-
-  const cm = p.commits.items.slice(-3).reverse().map((c) =>
-    `<div class="cmt"><span class="sha">${esc(c.oid.slice(0, 7))}</span><span class="m">${esc(c.msg)}</span><span class="mut">${esc(c.author)} · ${ago(c.at)}</span></div>`).join('');
-  $('#commits').innerHTML = `<h4>Commits <span>${p.commits.total}</span></h4>${cm}`;
-}
-
-function diffHtml(text) {
-  const out = []; let inHunk = false, n = 0;
-  for (const l of text.split('\n')) {
-    if (++n > 3500) { out.push('<div class="dnote">… diff truncated, open on GitHub to see the rest</div>'); break; }
-    if (l.startsWith('diff --git')) {
-      inHunk = false;
-      const m = / b\/(.+)$/.exec(l);
-      out.push(`<div class="dfile">${esc(m ? m[1] : l)}</div>`);
-      continue;
-    }
-    if (l.startsWith('@@')) { inHunk = true; out.push(`<div class="dl hunk">${esc(l)}</div>`); continue; }
-    if (!inHunk) {
-      if (/^(new|deleted) file/.test(l)) out.push(`<div class="dnote">${esc(l.replace(/ mode \d+/, ''))}</div>`);
-      else if (/^rename /.test(l)) out.push(`<div class="dnote">${esc(l)}</div>`);
-      continue;
-    }
-    const c = l[0] === '+' ? 'add' : l[0] === '-' ? 'del' : 'ctx';
-    out.push(`<div class="dl ${c}">${esc(l) || ' '}</div>`);
-  }
-  return out.join('');
-}
-function renderDiff() {
-  const p = cur(), el = $('#diff');
-  if (!p) { el.innerHTML = ''; $('#diffhead').innerHTML = ''; S.shown = null; return; }
-  if (S.shown === p.number) return;
-  S.shown = p.number;
-  $('#diffhead').innerHTML = `<span>Diff · ${p.filesChanged} file${p.filesChanged === 1 ? '' : 's'}</span><span>scroll<kbd>D</kbd><kbd>U</kbd></span>`;
-  const hit = S.diffs.get(p.number);
-  if (hit) { el.innerHTML = hit; el.scrollTop = 0; return; }
-  el.innerHTML = '<div class="dnote" style="padding:10px">Loading diff…</div>';
-  ensureDiff(p.number);
-}
-async function ensureDiff(n) {
-  if (S.diffs.has(n)) return;
-  try {
-    const j = await api('/api/diff/' + n);
-    S.diffs.set(n, diffHtml(j.text) + (j.truncated ? '<div class="dnote">… diff truncated</div>' : ''));
-    if (S.diffs.size > 40) S.diffs.delete(S.diffs.keys().next().value);
-    const p = cur();
-    if (p && p.number === n && S.shown === n) { $('#diff').innerHTML = S.diffs.get(n); $('#diff').scrollTop = 0; }
-  } catch (e) {
-    const p = cur();
-    if (p && p.number === n) $('#diff').innerHTML = `<div class="dnote bad" style="padding:10px">Could not load diff: ${esc(e.message)}</div>`;
-  }
-}
-async function ensureComments(n) {
-  if (S.comments.has(n)) return;
-  try {
-    const j = await api('/api/comments/' + n);
-    S.comments.set(n, j.items);
-    const p = cur();
-    if (p && p.number === n) renderInfo();
-  } catch { /* keep the first few */ }
-}
-
-// ───────── render: dock ─────────
-function visibleLabels() {
-  const toks = S.q.toLowerCase().split(/\s+/).filter(Boolean);
-  const arr = S.labels.filter((l) => toks.every((t) => l.name.toLowerCase().includes(t)));
-  arr.sort((a, b) => (S.usageSnap[b.name] || 0) - (S.usageSnap[a.name] || 0) || a.name.localeCompare(b.name));
-  return arr;
-}
-function renderDock() {
-  const p = cur();
-  $('#gate').style.display = p && S.mode === 'gate' ? 'flex' : 'none';
-  $('#lab').style.display = p && S.mode === 'labels' ? 'flex' : 'none';
-  $('#dock').classList.toggle('busy', S.busy);
-  if (!p) return;
-  if (S.mode === 'gate') {
-    const bl = blockers(p);
-    $('#gate').innerHTML = `
-      <div class="ask">Continue reviewing <b>#${p.number}</b> — ${esc(p.title)}?</div>
-      <div class="gate-row">
-        <button class="btn big go" data-act="yes">Yes, review<kbd>Y</kbd></button>
-        <button class="btn big no" data-act="skip">Skip<kbd>N</kbd></button>
-        <button class="btn" data-act="prev">Previous<kbd>K</kbd></button>
-        <button class="btn" data-act="next">Next<kbd>J</kbd></button>
-        <button class="btn" data-act="preview">Preview<kbd>P</kbd></button>
-        <button class="btn" data-act="gh">GitHub<kbd>G</kbd></button>
-        <span class="blockers">${bl.length ? 'Heads up: <b>' + esc(bl.join(' · ')) + '</b>' : '<span class="ok">No blockers: CI green, template complete</span>'}</span>
-      </div>
-      <div class="legend"><span>scroll diff<kbd>D</kbd><kbd>U</kbd></span><span>scroll description<kbd>[</kbd><kbd>]</kbd></span><span>search labels<kbd>/</kbd></span><span>sync<kbd>S</kbd></span><span>all keys<kbd>?</kbd></span></div>`;
-  } else {
-    const bl = hardBlockers(p);
-    const merge = bl.length
-      ? `<button class="btn force" data-act="forcemerge">Force merge<kbd>⇧M</kbd></button>`
-      : `<button class="btn go" data-act="merge">Merge<kbd>M</kbd></button>`;
-    $('#acts').innerHTML = `${merge}
-      <button class="btn no" data-act="reject">Reject + close<kbd>R</kbd></button>
-      <button class="btn" data-act="back">Back<kbd>Esc</kbd></button>
-      <div class="legend" style="text-align:center">${bl.length ? '<span class="warn">' + esc(bl.join(' · ')) + '</span>' : 'normal merge'}</div>`;
-    renderLabelBits();
-  }
-}
-function renderLabelBits() {
-  const vis = visibleLabels();
-  const shown = vis.slice(0, SHOW);
-  if (S.hl >= shown.length) S.hl = Math.max(0, shown.length - 1);
-  $('#chips').innerHTML = shown.map((l, i) => `
-    <span class="chip${S.sel.has(l.name) ? ' on' : ''}${i === S.hl ? ' hl' : ''}" data-label="${esc(l.name)}" title="${esc(l.description || l.name)}">
-      <i style="background:#${esc(l.color)}"></i>${esc(l.name)}${i < 9 ? `<em>${i + 1}</em>` : ''}</span>`).join('') ||
-    '<span class="mut">No labels match</span>';
-  const sel = [...S.sel];
-  $('#sel').innerHTML = (sel.length
-    ? '<span class="mut">Selected:</span>' + sel.map((n) => `<span class="chip on" data-label="${esc(n)}" title="Click to remove"><i style="background:${labelColor(n)}"></i>${esc(n)} ×</span>`).join('')
-    : '<span class="mut">No labels selected — a rejected PR also gets <b>status: denied</b> automatically</span>');
-  $('#lablegend').innerHTML = `<span>${vis.length > SHOW ? `showing ${SHOW} of ${vis.length} · keep typing to narrow` : `${vis.length} label${vis.length === 1 ? '' : 's'}`}</span>
-    <span>search<kbd>/</kbd></span><span>pick<kbd>1-9</kbd></span><span>move<kbd>← →</kbd></span><span>toggle<kbd>Space</kbd></span><span>clear<kbd>X</kbd></span><span>comment<kbd>C</kbd></span><span>force merge<kbd>⇧M</kbd></span>`;
-}
-function renderHelp() {
-  $('#help').classList.toggle('show', S.help);
-  $('#helpgrid').innerHTML = KEYS.map((k) => `<div class="it"><span>${esc(k[1])}</span><kbd>${esc(k[0])}</kbd></div>`).join('');
-}
-
-function renderSel() {
-  scrollQueue(); renderHead(); renderInfo(); renderDiff(); renderDock(); renderTop();
-  const p = cur();
-  if (p) {
-    ensureDiff(p.number); ensureComments(p.number);
-    S.prs.slice(S.idx + 1, S.idx + 4).forEach((x) => ensureDiff(x.number));
-  }
-}
-function renderAll() { renderQueue(); renderSel(); }
+function renderAll() { renderTop(); renderQueue(); renderCard(); }
 
 // ───────── actions ─────────
 function select(i) {
-  if (!S.prs.length) { renderAll(); return; }
+  if (!S.prs.length) return;
   S.idx = Math.max(0, Math.min(S.prs.length - 1, i));
-  S.mode = 'gate'; S.sel.clear(); S.q = ''; S.hl = 0; S.pv = 0;
-  $('#q').value = ''; $('#cmt').value = '';
-  renderSel();
+  renderTop(); renderQueue(); renderCard();
 }
-function enter() {
-  if (!cur() || S.mode !== 'gate') return;
-  S.mode = 'labels'; S.q = ''; S.hl = 0; $('#q').value = '';
-  renderDock();
+function markSeen(p) {
+  const v = S.seen[p.number] || { n: 0 };
+  S.seen[p.number] = { n: v.n + 1, at: Date.now(), sha: p.sha };
+  lsSet('seen', S.seen);
 }
-function back() { if (S.mode === 'labels') { S.mode = 'gate'; renderDock(); } }
-function skip() {
+function openCur() {
+  const p = cur(); if (!p) return null;
+  window.open(p.url, '_blank', 'noopener');
+  markSeen(p);
+  return p;
+}
+// g: open this PR on GitHub, then move to the next one you have not opened (or that got new commits).
+function openAndNext() {
   const p = cur(); if (!p) return;
-  S.skipped.add(p.number); lsSet('skipped', [...S.skipped].slice(-2000));
-  const i = S.idx;
-  select(i + 1 < S.prs.length ? i + 1 : i);
-  const row = document.querySelector(`.qrow[data-i="${i}"]`); if (row) row.classList.add('skip');
+  const twice = !!S.seen[p.number] && status(p) === 'seen';
+  openCur();
+  if (twice) toast(`#${p.number} opened again`, 'warn', 1400);
+  let j = S.prs.findIndex((x, i) => i > S.idx && status(x) !== 'seen');
+  if (j < 0) { j = S.idx + 1 < S.prs.length ? S.idx + 1 : S.idx; if (j === S.idx) toast('Last PR in the list', 'ok', 1400); }
+  select(j);
 }
-function toggleLabel(name) {
-  if (S.sel.has(name)) S.sel.delete(name); else S.sel.add(name);
-  renderLabelBits();
-}
-function moveHl(d) {
-  const n = Math.min(visibleLabels().length, SHOW); if (!n) return;
-  S.hl = (S.hl + d + n) % n; renderLabelBits();
-}
-function toggleHl() {
-  const l = visibleLabels()[S.hl]; if (l) toggleLabel(l.name);
-}
-function openPreview() {
+function unmark() {
   const p = cur(); if (!p) return;
-  if (!p.preview.length) { toast('No preview link found in this PR', 'warn'); return; }
-  const u = p.preview[S.pv % p.preview.length];
-  window.open(u, '_blank', 'noopener');
-  toast(`Opened ${u.replace(/^https?:\/\//, '')}${p.preview.length > 1 ? `  (${(S.pv % p.preview.length) + 1}/${p.preview.length}, press P for next)` : ''}`, 'ok', 2200);
-  S.pv++;
+  delete S.seen[p.number]; lsSet('seen', S.seen); renderAll(); toast(`#${p.number} marked unopened`, 'ok', 1200);
 }
-function openGh() { const p = cur(); if (p) window.open(p.url, '_blank', 'noopener'); }
-
-async function run(url, body, okMsg) {
-  if (S.busy) return;
-  S.busy = true; renderDock();
-  try {
-    await api(url, body);
-    for (const l of body.labels || []) S.usage[l] = (S.usage[l] || 0) + 1;
-    lsSet('usage', S.usage);
-    toast(okMsg, 'ok');
-    const i = S.idx;
-    S.prs.splice(i, 1);
-    renderQueue();
-    S.busy = false;
-    select(Math.min(i, S.prs.length - 1));
-    poll(true);
-  } catch (e) {
-    S.busy = false; renderDock();
-    toast(e.message, 'bad', 5200);
-  }
-}
-function merge(force) {
-  const p = cur(); if (!p) return;
-  if (S.mode !== 'labels') { toast('Press Y first, then choose labels and merge', 'warn'); return; }
-  const hb = hardBlockers(p);
-  if (hb.length && !force) { toast(`Blocked: ${hb.join(', ')}. Press ⇧M to force`, 'warn', 3800); return; }
-  run('/api/merge', { number: p.number, labels: [...S.sel], force: !!force }, `Merged #${p.number}`);
-}
-function reject() {
-  const p = cur(); if (!p) return;
-  if (S.mode !== 'labels') { toast('Press Y first, then choose labels and reject', 'warn'); return; }
-  run('/api/reject', { number: p.number, labels: [...S.sel], comment: $('#cmt').value }, `Rejected and closed #${p.number}`);
-}
-function scrollBox(sel, dir) { const e = $(sel); e.scrollBy({ top: dir * e.clientHeight * 0.8 }); }
-
-async function syncNow() {
-  try { await api('/api/sync', {}); toast('Sync started', 'ok', 1400); poll(true); } catch (e) { toast(e.message, 'bad'); }
-}
-async function reloadLabels() {
-  try { const j = await api('/api/labels/refresh', {}); toast(`Reloaded ${j.count} labels`, 'ok'); poll(true); } catch (e) { toast(e.message, 'bad'); }
+async function syncNow(quiet) {
+  if (Date.now() - S.lastSync < 1500) return;
+  S.lastSync = Date.now();
+  try { await api('/api/sync', true); poll(); if (!quiet) toast('Syncing…', 'ok', 900); } catch (e) { toast(e.message, 'bad'); }
 }
 
-// ───────── events ─────────
 document.addEventListener('click', (e) => {
-  const row = e.target.closest('.qrow'); if (row) { select(Number(row.dataset.i)); return; }
-  const chip = e.target.closest('[data-label]'); if (chip) { toggleLabel(chip.dataset.label); return; }
-  const b = e.target.closest('[data-act]'); if (!b) return;
-  ({
-    yes: enter, skip, prev: () => select(S.idx - 1), next: () => select(S.idx + 1), preview: openPreview, gh: openGh,
-    merge: () => merge(false), forcemerge: () => { if (confirm('CI is failing or there is a conflict. Merge anyway?')) merge(true); },
-    reject, back
-  })[b.dataset.act]?.();
+  const row = e.target.closest('.qrow, .nx'); if (row) { select(Number(row.dataset.i)); return; }
+  if (e.target.closest('[data-act="open"]')) { openCur(); renderAll(); }
 });
-$('#q').addEventListener('input', (e) => { S.q = e.target.value; S.hl = 0; renderLabelBits(); });
-
 document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  const t = e.target;
-  const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA');
-  if (S.help) { if (e.key === 'Escape' || e.key === '?') { S.help = false; renderHelp(); e.preventDefault(); } return; }
-  if (typing) {
-    if (e.key === 'Escape') { t.blur(); e.preventDefault(); return; }
-    if (t.id === 'q') {
-      if (e.key === 'Enter') { toggleHl(); e.preventDefault(); }
-      else if (e.key === 'ArrowDown' || e.key === 'ArrowRight' && t.selectionStart === t.value.length || (e.key === 'Tab' && !e.shiftKey)) { moveHl(1); e.preventDefault(); }
-      else if (e.key === 'ArrowUp' || (e.key === 'Tab' && e.shiftKey)) { moveHl(-1); e.preventDefault(); }
-    }
-    return;
-  }
-  const k = e.key; let handled = true;
-  const inLab = S.mode === 'labels';
-  switch (k) {
-    case 'j': select(S.idx + 1); break;
-    case 'k': select(S.idx - 1); break;
-    case 'ArrowDown': inLab ? moveHl(1) : select(S.idx + 1); break;
-    case 'ArrowUp': inLab ? moveHl(-1) : select(S.idx - 1); break;
-    case 'ArrowRight': inLab ? moveHl(1) : (handled = false); break;
-    case 'ArrowLeft': inLab ? moveHl(-1) : (handled = false); break;
-    case 'y': case 'Y': enter(); break;
-    case 'Enter': inLab ? toggleHl() : enter(); break;
-    case ' ': inLab ? toggleHl() : (handled = true); break;
-    case 'n': case 'N': skip(); break;
-    case 'Escape': back(); break;
-    case 'm': merge(false); break;
-    case 'M': merge(true); break;
-    case 'r': case 'R': reject(); break;
-    case 'p': case 'P': openPreview(); break;
-    case 'g': case 'G': openGh(); break;
-    case 'd': case 'D': scrollBox('#diff', 1); break;
-    case 'u': case 'U': scrollBox('#diff', -1); break;
-    case ']': scrollBox('#desc', 1); break;
-    case '[': scrollBox('#desc', -1); break;
-    case '/': if (!inLab) enter(); $('#q').focus(); break;
-    case 'c': case 'C': if (!inLab) enter(); $('#cmt').focus(); break;
-    case 'x': case 'X': S.sel.clear(); if (inLab) renderLabelBits(); break;
-    case 's': case 'S': syncNow(); break;
-    case 'L': reloadLabels(); break;
-    case '?': S.help = true; renderHelp(); break;
-    default:
-      if (/^[1-9]$/.test(k) && inLab) { const l = visibleLabels()[Number(k) - 1]; if (l) toggleLabel(l.name); }
-      else handled = false;
-  }
-  if (handled) e.preventDefault();
+  const k = e.key.toLowerCase();
+  if (k === 'g') { e.preventDefault(); openAndNext(); }
+  else if (k === 'enter') { e.preventDefault(); openCur(); renderAll(); }
+  else if (k === 'j' || e.key === 'ArrowDown') { e.preventDefault(); select(S.idx + 1); }
+  else if (k === 'k' || e.key === 'ArrowUp') { e.preventDefault(); select(S.idx - 1); }
+  else if (e.key === 'Home') select(0);
+  else if (e.key === 'End') select(S.prs.length - 1);
+  else if (k === 'u') unmark();
+  else if (k === 's') syncNow();
 });
+// Coming back from GitHub: ask the server for fresh status right away.
+window.addEventListener('focus', () => syncNow(true));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncNow(true); });
 
 // ───────── polling ─────────
 let pollT;
-async function poll(now) {
+async function poll() {
   clearTimeout(pollT);
   try {
     const j = await api('/api/state?rev=' + S.rev);
     S.meta = j;
     if (!j.unchanged) {
-      const number = cur()?.number;
-      S.prs = j.prs; S.labels = j.labels; S.rev = j.rev;
-      const i = S.prs.findIndex((p) => p.number === number);
-      if (i >= 0) S.idx = i; else S.idx = Math.min(S.idx, Math.max(0, S.prs.length - 1));
-      renderQueue();
-      if (i >= 0) { renderHead(); renderInfo(); renderDock(); renderTop(); const p = cur(); S.prs.slice(S.idx + 1, S.idx + 4).forEach((x) => ensureDiff(x.number)); }
-      else select(S.idx);
+      const was = cur()?.number, old = new Set(S.prs.map((p) => p.number));
+      const fresh = j.prs, now = new Set(fresh.map((p) => p.number));
+      if (S.rev >= 0 && j.syncedAt) {
+        const gone = [...old].filter((n) => !now.has(n));
+        if (gone.length) toast(gone.length === 1 ? `#${gone[0]} was closed or merged` : `${gone.length} PRs closed or merged`, 'ok', 3000);
+      }
+      S.prs = fresh; S.rev = j.rev;
+      const i = S.prs.findIndex((p) => p.number === was);
+      if (i >= 0) S.idx = i;
+      else { // current PR is gone: land on the first PR after it that was not opened yet
+        const next = S.prs.findIndex((p, n) => n >= S.idx && status(p) !== 'seen');
+        S.idx = Math.max(0, Math.min(next >= 0 ? next : S.idx, S.prs.length - 1));
+      }
+      if (j.syncedAt && !j.syncing) { // forget opened-marks of PRs that no longer exist
+        let ch = false; for (const n of Object.keys(S.seen)) if (!now.has(Number(n))) { delete S.seen[n]; ch = true; }
+        if (ch) lsSet('seen', S.seen);
+      }
+      renderAll();
     } else renderTop();
   } catch (e) {
-    S.meta = { ...S.meta, error: e.message };
-    renderTop();
+    S.meta = { ...S.meta, error: e.message }; renderTop();
   }
-  pollT = setTimeout(poll, S.meta.syncing ? 1200 : 8000);
+  pollT = setTimeout(poll, S.meta.syncing ? 800 : 3000);
 }
-renderHelp();
-renderAll();
-poll();
+renderLegend(); renderAll(); poll();
 </script>
 </body>
 </html>
