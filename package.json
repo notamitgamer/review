@@ -1,0 +1,19 @@
+{
+  "name": "review",
+  "version": "0.1.0",
+  "description": "Fast, keyboard-driven, one-screen PR review dashboard for is-a-dev/register maintainers",
+  "main": "server.js",
+  "bin": {
+    "review": "server.js"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "open": "node server.js --open",
+    "mock": "REVIEW_MOCK=1 node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "private": true
+}
