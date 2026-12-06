@@ -150,7 +150,7 @@ async function api(path, post) {
 // ───────── render ─────────
 function renderTop() {
   const m = S.meta;
-  const opened = S.prs.filter((p) => status(p) !== 'new').length;
+  const done = S.prs.filter((p) => status(p) === 'seen').length, left = S.prs.length - done;
   let st;
   if (m.error) st = `<span class="pill bad">⚠ ${esc(m.error).slice(0, 90)}</span>`;
   else if (m.syncing && !m.syncedAt) st = `<span class="pill"><span class="spin"></span>loading <b>${m.loaded || 0}</b> / ${m.total || '…'}</span>`;
@@ -158,7 +158,8 @@ function renderTop() {
   $('#top').innerHTML = `<span class="brand">review<i>/</i></span>
     <span class="mut">${esc(m.repo || '')}${m.mock ? ' · <span class="warn">MOCK</span>' : ''}</span>
     <span class="pill">PR <b>${S.prs.length ? S.idx + 1 : 0}</b> of <b>${S.prs.length}</b></span>
-    <span class="pill">opened <b>${opened}</b></span>
+    <span class="pill">done <b class="ok">${done}</b></span>
+    <span class="pill">left <b class="warn">${left}</b></span>
     <span class="sp"></span>${st}`;
   $('#qcount').textContent = S.prs.length;
 }
