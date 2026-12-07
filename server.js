@@ -23,6 +23,53 @@ const HOST = '127.0.0.1';
 const SYNC_MS = 15 * 1000; // light query, so this is cheap
 const INDEX = path.join(__dirname, 'public', 'index.html');
 const mock = MOCK ? require('./mock') : null;
+const CACHE_DIR = path.join(__dirname, '.cache');
+const SEEN_FILE = path.join(CACHE_DIR, MOCK ? 'seen.mock.json' : 'seen.json');
+
+// "Opened" marks live here, not in the browser, so the counts survive reloads, a cleared browser or another port.
+// Entries are kept after the PR is merged/closed: that is what makes "done" a running total.
+// seen[number] = { n: times opened, f: first opened (ms), at: last opened (ms), sha: head commit when last opened }
+let seen = {};
+try { seen = JSON.parse(fs.readFileSync(SEEN_FILE, 'utf8')) || {}; } catch { /* first run */ }
+
+function saveSeen() {
+  fs.mkdirSync(CACHE_DIR, { recursive: true });
+  fs.writeFileSync(SEEN_FILE + '.tmp', JSON.stringify(seen));
+  fs.renameSync(SEEN_FILE + '.tmp', SEEN_FILE);
+}
+
+const int = (v, lo, hi) => (Number.isFinite(v) && v >= lo && v <= hi ? Math.floor(v) : null);
+
+// Merging (never overwriting) keeps this safe to repeat and lets the browser hand over its old marks once.
+function mergeMarks(marks) {
+  if (!marks || typeof marks !== 'object') return;
+  for (const [k, v] of Object.entries(marks)) {
+    if (!/^\d{1,9}$/.test(k) || !v || typeof v !== 'object') continue;
+    const n = int(v.n, 1, 1e6), at = int(v.at, 1, 4e12), f = int(v.f ?? v.at, 1, 4e12);
+    if (n === null || at === null || f === null) continue;
+    const sha = typeof v.sha === 'string' && /^[0-9a-f]{7,40}$/i.test(v.sha) ? v.sha : '';
+    const o = seen[k];
+    seen[k] = o
+      ? { n: Math.max(o.n, n), f: Math.min(o.f, f), at: Math.max(o.at, at), sha: at >= o.at ? sha : o.sha }
+      : { n, f, at, sha };
+  }
+}
+
+function readJson(req) {
+  return new Promise((resolve, reject) => {
+    let size = 0;
+    const chunks = [];
+    req.on('data', (c) => {
+      size += c.length;
+      if (size > 1024 * 1024) { reject(Object.assign(new Error('Body too large'), { code: 413 })); req.destroy(); return; }
+      chunks.push(c);
+    });
+    req.on('end', () => {
+      try { resolve(chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {}); } catch { reject(Object.assign(new Error('Bad JSON'), { code: 400 })); }
+    });
+    req.on('error', reject);
+  });
+}
 
 function gh(args) {
   return new Promise((resolve, reject) => {
@@ -134,7 +181,7 @@ function send(res, code, obj) {
   res.end(JSON.stringify(obj));
 }
 
-const server = http.createServer((req, res) => {
+const server = http.createServer(async (req, res) => {
   try {
     // Only answer requests addressed to localhost (blocks DNS-rebinding tricks).
     const host = String(req.headers.host || '').toLowerCase();
@@ -149,16 +196,25 @@ const server = http.createServer((req, res) => {
     if (req.method === 'GET' && p === '/api/state') {
       const meta = { repo: REPO, mock: MOCK, rev: state.rev, syncing: state.syncing, loaded: state.loaded, total: state.total, syncedAt: state.syncedAt, error: state.error };
       if (Number(url.searchParams.get('rev')) === state.rev) return send(res, 200, { ...meta, unchanged: true });
-      return send(res, 200, { ...meta, prs: state.prs });
+      return send(res, 200, { ...meta, prs: state.prs, seen });
     }
     if (req.method === 'POST' && p === '/api/sync') {
       if (req.headers['x-review'] !== '1') return send(res, 403, { error: 'Missing header' });
       sync();
       return send(res, 200, { ok: true });
     }
+    if (req.method === 'POST' && (p === '/api/seen' || p === '/api/unseen')) {
+      if (req.headers['x-review'] !== '1') return send(res, 403, { error: 'Missing header' });
+      const body = await readJson(req);
+      if (p === '/api/seen') mergeMarks(body.marks);
+      else if (/^\d{1,9}$/.test(String(body.number))) delete seen[String(body.number)];
+      saveSeen();
+      touch();
+      return send(res, 200, { ok: true, seen });
+    }
     send(res, 404, { error: 'Not found' });
   } catch (e) {
-    send(res, 500, { error: e.message || 'Server error' });
+    send(res, Number.isInteger(e.code) ? e.code : 500, { error: e.message || 'Server error' });
   }
 });
 

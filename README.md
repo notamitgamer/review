@@ -23,7 +23,8 @@ Try it without GitHub: `REVIEW_MOCK=1 node server.js`.
 - **`G` opens the selected PR on GitHub, marks it opened, and jumps to the next PR you have not opened.** Come back, press `G` again.
 - Opened PRs are dimmed with a ✓ (and `✓2` if you opened it twice). If the author pushes new commits after you opened it, it shows **NEW** again, so you don't miss updates.
 - The backend uses one small GraphQL query (no diffs, comments or labels) and re-syncs every 15 s, **and immediately when you return to this tab**. PRs that were closed or merged disappear, with a toast.
-- "Opened" marks are kept in the browser's `localStorage`.
+- "Opened" marks are saved by the server in `.cache/seen.json`, so they survive reloads, a cleared browser, another port or another browser. Marks of PRs that were merged or closed are **kept**, which is what makes the counters a running total. (Marks your browser already had are imported once.)
+- Top bar counters: **today** = PRs you first opened today, **done** = PRs you have opened in total, **left** = open PRs you haven't opened yet (or that got new commits). While the first load is still fetching pages, `of N` and `left` use GitHub's total instead of the partial list. To reset the count, stop the server and delete `.cache/seen.json`.
 
 ## Keys
 

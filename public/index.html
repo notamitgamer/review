@@ -116,8 +116,9 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 function ls(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } }
 
-// seen[number] = { n: times opened, at: last opened (ms), sha: head commit when opened }
-const S = { prs: [], rev: -1, idx: 0, meta: {}, seen: ls('seen', {}), lastSync: 0 };
+// seen[number] = { n: times opened, f: first opened (ms), at: last opened (ms), sha: head commit when opened }
+// The server keeps the real copy (.cache/seen.json). localStorage is only a first-paint cache + the one-time import source.
+const S = { prs: [], rev: -1, idx: 0, meta: {}, seen: ls('seen', {}), lastSync: 0, inflight: 0, migrated: !!ls('seenMigrated', false) };
 const cur = () => S.prs[S.idx] || null;
 
 function ago(t) {
@@ -140,8 +141,8 @@ function toast(msg, kind = 'ok', ms = 2200) {
   const t = $('#toast'); t.className = 'show ' + kind; t.textContent = msg;
   clearTimeout(toastT); toastT = setTimeout(() => { t.className = ''; }, ms);
 }
-async function api(path, post) {
-  const r = await fetch(path, post ? { method: 'POST', headers: { 'X-Review': '1' } } : {});
+async function api(path, post, body) {
+  const r = await fetch(path, post ? { method: 'POST', headers: { 'X-Review': '1', ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined } : {});
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || r.statusText);
   return j;
@@ -150,16 +151,23 @@ async function api(path, post) {
 // ───────── render ─────────
 function renderTop() {
   const m = S.meta;
-  const done = S.prs.filter((p) => status(p) === 'seen').length, left = S.prs.length - done;
+  // While the first load is still fetching pages, use GitHub's total so the numbers don't start low and jump.
+  const loading = m.syncing && !m.syncedAt;
+  const total = loading ? Math.max(m.total || 0, S.prs.length) : S.prs.length;
+  const left = total - S.prs.filter((p) => status(p) === 'seen').length;
+  const marks = Object.values(S.seen), d0 = new Date();
+  d0.setHours(0, 0, 0, 0);
+  const today = marks.filter((v) => (v.f || v.at) >= d0.getTime()).length;
   let st;
   if (m.error) st = `<span class="pill bad">⚠ ${esc(m.error).slice(0, 90)}</span>`;
   else if (m.syncing && !m.syncedAt) st = `<span class="pill"><span class="spin"></span>loading <b>${m.loaded || 0}</b> / ${m.total || '…'}</span>`;
   else st = `<span class="pill">synced <b>${m.syncedAt ? new Date(m.syncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—'}</b></span>`;
   $('#top').innerHTML = `<span class="brand">review<i>/</i></span>
     <span class="mut">${esc(m.repo || '')}${m.mock ? ' · <span class="warn">MOCK</span>' : ''}</span>
-    <span class="pill">PR <b>${S.prs.length ? S.idx + 1 : 0}</b> of <b>${S.prs.length}</b></span>
-    <span class="pill">done <b class="ok">${done}</b></span>
-    <span class="pill">left <b class="warn">${left}</b></span>
+    <span class="pill">PR <b>${S.prs.length ? S.idx + 1 : 0}</b> of <b>${total}</b></span>
+    <span class="pill" title="PRs you first opened today">today <b class="ok">${today}</b></span>
+    <span class="pill" title="PRs you have opened in total. Kept after they are merged or closed.">done <b class="ok">${marks.length}</b></span>
+    <span class="pill" title="Open PRs you have not opened yet (or that got new commits)">left <b class="warn">${left}</b></span>
     <span class="sp"></span>${st}`;
   $('#qcount').textContent = S.prs.length;
 }
@@ -220,10 +228,25 @@ function select(i) {
   S.idx = Math.max(0, Math.min(S.prs.length - 1, i));
   renderTop(); renderQueue(); renderCard();
 }
+// Saves to the server. Returns true on success. The reply holds the full list, which becomes the truth.
+async function saveRemote(url, body) {
+  S.inflight++;
+  try {
+    const j = await api(url, true, body);
+    if (S.inflight === 1) { S.seen = j.seen; lsSet('seen', S.seen); } // only the last of several quick saves
+    return true;
+  } catch (e) {
+    toast('Could not save: ' + e.message, 'bad', 4000);
+    return false;
+  } finally {
+    S.inflight--; renderAll();
+  }
+}
 function markSeen(p) {
-  const v = S.seen[p.number] || { n: 0 };
-  S.seen[p.number] = { n: v.n + 1, at: Date.now(), sha: p.sha };
-  lsSet('seen', S.seen);
+  const v = S.seen[p.number], now = Date.now();
+  const e = { n: (v ? v.n : 0) + 1, f: v ? (v.f || v.at) : now, at: now, sha: p.sha };
+  S.seen[p.number] = e; lsSet('seen', S.seen);
+  saveRemote('/api/seen', { marks: { [p.number]: e } });
 }
 function openCur() {
   const p = cur(); if (!p) return null;
@@ -244,6 +267,7 @@ function openAndNext() {
 function unmark() {
   const p = cur(); if (!p) return;
   delete S.seen[p.number]; lsSet('seen', S.seen); renderAll(); toast(`#${p.number} marked unopened`, 'ok', 1200);
+  saveRemote('/api/unseen', { number: p.number });
 }
 async function syncNow(quiet) {
   if (Date.now() - S.lastSync < 1500) return;
@@ -286,15 +310,22 @@ async function poll() {
         if (gone.length) toast(gone.length === 1 ? `#${gone[0]} was closed or merged` : `${gone.length} PRs closed or merged`, 'ok', 3000);
       }
       S.prs = fresh; S.rev = j.rev;
+      if (j.seen && !S.inflight) {
+        if (!S.migrated) { // one time: hand over the marks this browser already had
+          const add = {};
+          for (const [n, v] of Object.entries(S.seen)) { const o = j.seen[n]; if (!o || o.n < v.n) add[n] = v; }
+          S.seen = { ...j.seen, ...add };
+          if (Object.keys(add).length) saveRemote('/api/seen', { marks: add }).then((ok) => { if (ok) lsSet('seenMigrated', true); });
+          else lsSet('seenMigrated', true);
+          S.migrated = true;
+        } else S.seen = j.seen;
+        lsSet('seen', S.seen);
+      }
       const i = S.prs.findIndex((p) => p.number === was);
       if (i >= 0) S.idx = i;
       else { // current PR is gone: land on the first PR after it that was not opened yet
         const next = S.prs.findIndex((p, n) => n >= S.idx && status(p) !== 'seen');
         S.idx = Math.max(0, Math.min(next >= 0 ? next : S.idx, S.prs.length - 1));
-      }
-      if (j.syncedAt && !j.syncing) { // forget opened-marks of PRs that no longer exist
-        let ch = false; for (const n of Object.keys(S.seen)) if (!now.has(Number(n))) { delete S.seen[n]; ch = true; }
-        if (ch) lsSet('seen', S.seen);
       }
       renderAll();
     } else renderTop();
